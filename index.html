@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d2fd6">
+<title>Controle financeiro</title>
+<link rel="stylesheet" href="css/estilo.css"></head>
+<body><div class="app">
+<header>
+ <div class="r1">
+  <button class="ib inv" id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 id="title">Resumo</h1>
+  <button class="ib" id="reload" aria-label="Atualizar"><svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></button>
+ </div>
+ <div class="mbar" id="mbar">
+  <button class="ib" id="m-prev" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <b id="m-lab"></b>
+  <button class="ib" id="m-next" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+ </div>
+</header>
+
+<div id="scroll">
+<div id="msg" role="status" aria-live="polite"></div>
+
+<section class="scr" id="s-home">
+ <div class="hero" id="hero"></div>
+ <div class="chips" id="hv-chips"><button data-v="fx" class="on">Planejamento</button><button data-v="ft">Faturas</button><button data-v="ls">Lançamentos</button></div>
+ <div class="card" id="h-fx"><h2>Planejamento</h2><div class="tri" id="pl-tri"></div><div id="fx" style="margin-top:6px"></div>
+  <p class="mu hint">Sem a conta neste mês? Informe 0 no valor e use Marcar como pago.</p><button class="lnk" id="goplan">Editar planejamento →</button></div>
+ <div class="card" id="h-ft" hidden><h2>Faturas do cartão <small id="fat-tot"></small></h2><div id="ft"></div></div>
+ <div class="card" id="h-ls" hidden><h2>Lançamentos do mês <span class="tot" id="ls-tot"></span></h2><div id="list"></div></div>
+</section>
+
+<section class="scr" id="s-graf" hidden>
+ <div class="seg" id="gv-seg">
+  <button data-v="pie" class="on" aria-label="Rosca"><svg viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></button>
+  <button data-v="bars" aria-label="Mês a mês"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></button>
+ </div>
+ <div id="g-pie">
+  <div class="chips" id="gm-chips"><button data-v="cat" class="on">Despesas por categoria</button><button data-v="orig">Despesas por origem</button><button data-v="rec">Receitas por categoria</button></div>
+  <div id="donut"></div><div id="glist"></div>
+ </div>
+ <div id="g-bars" hidden><div class="card"><h2>Entradas × saídas (6 meses)</h2><div class="bars" id="bars"></div><small><span class="in">■</span> entradas &nbsp; <span class="out">■</span> saídas + fatura</small></div></div>
+</section>
+
+<section class="scr" id="s-contas" hidden>
+ <div class="card"><h2>Nova conta</h2><div class="f">
+  <div class="w"><label>Nome</label><input id="p-nome"></div>
+  <div><label>Valor (R$)</label><input type="number" step="0.01" id="p-valor" inputmode="decimal"></div>
+  <div><label>Vencimento (dia)</label><input type="number" min="1" max="31" id="p-dia"></div>
+  <div class="w"><label>Categoria</label><input id="p-cat" list="cats-dl"></div>
+  <button class="pri w" id="p-ok">Adicionar ao planejamento</button></div></div>
+ <div class="card"><h2>Planejamento do mês</h2><div class="tri" id="pl-tri2"></div><div id="pl-list"></div>
+  <p class="mu hint">Sem a conta neste mês? Informe 0 no valor e clique em Marcar como pago: ela some da lista deste mês e volta no próximo.</p>
+  <details><summary>Pagas no mês (<span id="pl-np">0</span>)</summary><div id="pl-pg"></div></details></div>
+</section>
+
+<section class="scr" id="s-lanc" hidden>
+ <div class="seg" id="lv-seg"><button data-v="mov" class="on">Receita ou despesa</button><button data-v="cc">Compra no cartão</button></div>
+ <div class="card" id="f-mov"><div class="f">
+  <div class="w"><label>Conta fixa cadastrada (opcional)</label><select id="l-conta"></select></div>
+  <div><label>Data</label><input type="date" id="l-data"></div>
+  <div><label>Tipo</label><select id="l-tipo"><option>Saída</option><option>Entrada</option></select></div>
+  <div class="w"><label>Descrição</label><input id="l-desc"></div>
+  <div><label>Categoria</label><input id="l-cat" list="cats-dl"></div>
+  <div><label>Valor (R$)</label><input type="number" step="0.01" id="l-valor" inputmode="decimal"></div>
+  <div class="w"><label>Natureza</label><select id="l-nat"><option>Extra</option><option>Fixa</option></select></div>
+  <button class="pri w" id="l-ok">Salvar na planilha</button></div></div>
+ <div class="card" id="f-cc" hidden><div class="f">
+  <div class="w"><label>Cartão</label><select id="c-cartao"></select></div>
+  <div><label>Data da compra</label><input type="date" id="c-data"></div>
+  <div><label>Categoria</label><input id="c-cat" list="cats-dl"></div>
+  <div class="w"><label>Descrição</label><input id="c-desc"></div>
+  <div><label>Valor total (R$)</label><input type="number" step="0.01" id="c-total" inputmode="decimal"></div>
+  <div><label>Parcelas</label><input type="number" min="1" value="1" id="c-n"></div>
+  <div class="w mu" id="c-prev"></div>
+  <button class="pri w" id="c-ok">Registrar compra</button></div></div>
+</section>
+
+<section class="scr" id="s-cart" hidden>
+ <div class="card"><h2>Parcelas que caem no mês <small id="cl-tot"></small></h2><div id="cl"></div></div>
+ <div class="card"><h2>Meus cartões</h2><div id="cartoes"></div>
+  <div class="f" style="margin-top:10px">
+  <div class="w"><label>Nome do cartão</label><input id="k-nome" placeholder="Ex.: Nubank"></div>
+  <div><label>Dia do fechamento</label><input type="number" min="1" max="31" id="k-fech"></div>
+  <div><label>Dia do vencimento</label><input type="number" min="1" max="31" id="k-venc"></div>
+  <button class="pri w" id="k-ok">Adicionar cartão</button></div></div>
+</section>
+<datalist id="cats-dl"></datalist>
+</div>
+
+<nav>
+ <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Resumo</button>
+ <button data-s="contas"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Planejamento</button>
+ <button data-s="lanc" class="fab" aria-label="Novo lançamento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button data-s="cart"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Cartões</button>
+ <button data-s="graf"><svg viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Gráficos</button>
+</nav>
+</div>
+<script src="config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/planejamento.js"></script>
+<script src="js/lancamentos.js"></script>
+<script src="js/resumo.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/cartoes.js"></script>
+<script src="js/lancar.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/app.js"></script></body></html>
